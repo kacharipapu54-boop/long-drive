@@ -1,0 +1,6 @@
+# agent workspace state (not part of the site)
+.freebuff/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

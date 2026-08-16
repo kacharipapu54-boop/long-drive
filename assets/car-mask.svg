@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" width="1536" height="1024">
+  <!-- ============================================================
+       CAR MASK — isolates the white convertible in the coastal
+       illustration (assets/background.jpg).
+
+       Car location in image pixels: x 995–1274, y 710–845
+       (centered ~1140, 776). The mask is a feathered ellipse so
+       its edge vanishes over the uniform grey road while the car
+       bobs/drifts on its own layer.
+
+       hideCar → applied to the background: car region becomes
+                 transparent (the original car is removed).
+       showCar → applied to the animated copy: only the car region
+                 is visible; everything else is transparent.
+       ============================================================ -->
+  <defs>
+    <radialGradient id="carFeather" gradientUnits="userSpaceOnUse"
+                    cx="1140" cy="776" r="200"
+                    gradientTransform="translate(1140 776) scale(0.88 0.53) translate(-1140 -776)">
+      <stop offset="0" stop-color="#fff"/>
+      <stop offset="0.88" stop-color="#fff"/>
+      <stop offset="1" stop-color="#000"/>
+    </radialGradient>
+
+    <mask id="hideCar" maskUnits="userSpaceOnUse" x="0" y="0" width="1536" height="1024">
+      <rect width="1536" height="1024" fill="#fff"/>
+      <rect x="964" y="670" width="352" height="212" fill="url(#carFeather)"/>
+    </mask>
+
+    <mask id="showCar" maskUnits="userSpaceOnUse" x="0" y="0" width="1536" height="1024">
+      <rect width="1536" height="1024" fill="#000"/>
+      <rect x="964" y="670" width="352" height="212" fill="url(#carFeather)"/>
+    </mask>
+  </defs>
+</svg>

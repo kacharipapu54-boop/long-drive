@@ -1,0 +1,178 @@
+#!/usr/bin/env perl
+# Generate assets/background.jpg — a soft light-blue vertical gradient,
+# encoded as a baseline JPEG (DC-only blocks, all AC zero) using only
+# core Perl. Serves as a static fallback behind the CSS coastal scene.
+use strict;
+use warnings;
+
+my $W = 1200;
+my $H = 800;
+
+# ---------- color helpers ----------
+sub rgb2ycbcr {
+    my ($r, $g, $b) = @_;
+    my $y  = 0.299 * $r + 0.587 * $g + 0.114 * $b;
+    my $cb = -0.168736 * $r - 0.331264 * $g + 0.5 * $b + 128;
+    my $cr = 0.5 * $r - 0.418688 * $g - 0.081312 * $b + 128;
+    $y  = 255 if $y  > 255; $cb = 255 if $cb > 255; $cr = 255 if $cr > 255;
+    $y  = 0   if $y  < 0;   $cb = 0   if $cb < 0;   $cr = 0   if $cr < 0;
+    return (int($y + 0.5), int($cb + 0.5), int($cr + 0.5));
+}
+sub color_at {   # #BFDBFE (top) -> #EFF6FF (bottom)
+    my ($y) = @_;
+    my $t = ($H > 1) ? $y / ($H - 1) : 0;
+    return (191 + 48 * $t, 219 + 27 * $t, 254 + 1 * $t);
+}
+
+# ---------- huffman ----------
+sub build_huff {
+    my ($counts, $values) = @_;
+    my %h;
+    my $code = 0;
+    my $k = 0;
+    for my $len (1 .. 16) {
+        for (1 .. $counts->[$len - 1]) {
+            my $v = $values->[$k++];
+            $h{$v} = [$code, $len];
+            $code++;
+        }
+        $code <<= 1;
+    }
+    return \%h;
+}
+
+my @DC_L_COUNTS  = (0, 1, 5, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0);
+my @DC_C_COUNTS  = (0, 3, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0);
+my @AC_L_COUNTS  = (0, 2, 1, 3, 3, 2, 4, 3, 5, 5, 4, 4, 0, 0, 1, 0x7d);
+my @AC_C_COUNTS  = (0, 2, 1, 2, 4, 4, 3, 4, 7, 5, 4, 4, 0, 1, 2, 0x77);
+
+my @AC_L_VALUES = (
+    0x01,0x02,0x03,0x00,0x04,0x11,0x05,0x12,0x21,0x31,0x41,0x06,0x13,0x51,0x61,0x07,
+    0x22,0x71,0x14,0x32,0x81,0x91,0xa1,0x08,0x23,0x42,0xb1,0xc1,0x15,0x52,0xd1,0xf0,
+    0x24,0x33,0x62,0x72,0x82,0x09,0x0a,0x16,0x17,0x18,0x19,0x1a,0x25,0x26,0x27,0x28,
+    0x29,0x2a,0x34,0x35,0x36,0x37,0x38,0x39,0x3a,0x43,0x44,0x45,0x46,0x47,0x48,0x49,
+    0x4a,0x53,0x54,0x55,0x56,0x57,0x58,0x59,0x5a,0x63,0x64,0x65,0x66,0x67,0x68,0x69,
+    0x6a,0x73,0x74,0x75,0x76,0x77,0x78,0x79,0x7a,0x83,0x84,0x85,0x86,0x87,0x88,0x89,
+    0x8a,0x92,0x93,0x94,0x95,0x96,0x97,0x98,0x99,0x9a,0xa2,0xa3,0xa4,0xa5,0xa6,0xa7,
+    0xa8,0xa9,0xaa,0xb2,0xb3,0xb4,0xb5,0xb6,0xb7,0xb8,0xb9,0xba,0xc2,0xc3,0xc4,0xc5,
+    0xc6,0xc7,0xc8,0xc9,0xca,0xd2,0xd3,0xd4,0xd5,0xd6,0xd7,0xd8,0xd9,0xda,0xe1,0xe2,
+    0xe3,0xe4,0xe5,0xe6,0xe7,0xe8,0xe9,0xea,0xf1,0xf2,0xf3,0xf4,0xf5,0xf6,0xf7,0xf8,
+    0xf9,0xfa
+);
+my @AC_C_VALUES = (
+    0x00,0x01,0x02,0x03,0x11,0x04,0x05,0x21,0x31,0x06,0x12,0x41,0x51,0x07,0x61,0x71,
+    0x13,0x22,0x32,0x81,0x08,0x14,0x42,0x91,0xa1,0xb1,0xc1,0x09,0x23,0x33,0x52,0xf0,
+    0x15,0x62,0x72,0xd1,0x0a,0x16,0x24,0x34,0xe1,0x25,0xf1,0x17,0x18,0x19,0x1a,0x26,
+    0x27,0x28,0x29,0x2a,0x35,0x36,0x37,0x38,0x39,0x3a,0x43,0x44,0x45,0x46,0x47,0x48,
+    0x49,0x4a,0x53,0x54,0x55,0x56,0x57,0x58,0x59,0x5a,0x63,0x64,0x65,0x66,0x67,0x68,
+    0x69,0x6a,0x73,0x74,0x75,0x76,0x77,0x78,0x79,0x7a,0x82,0x83,0x84,0x85,0x86,0x87,
+    0x88,0x89,0x8a,0x92,0x93,0x94,0x95,0x96,0x97,0x98,0x99,0x9a,0xa2,0xa3,0xa4,0xa5,
+    0xa6,0xa7,0xa8,0xa9,0xaa,0xb2,0xb3,0xb4,0xb5,0xb6,0xb7,0xb8,0xb9,0xba,0xc2,0xc3,
+    0xc4,0xc5,0xc6,0xc7,0xc8,0xc9,0xca,0xd2,0xd3,0xd4,0xd5,0xd6,0xd7,0xd8,0xd9,0xda,
+    0xe2,0xe3,0xe4,0xe5,0xe6,0xe7,0xe8,0xe9,0xea,0xf2,0xf3,0xf4,0xf5,0xf6,0xf7,0xf8,
+    0xf9,0xfa
+);
+
+my $dcL = build_huff(\@DC_L_COUNTS, [0 .. 11]);
+my $dcC = build_huff(\@DC_C_COUNTS, [0 .. 11]);
+my $acL = build_huff(\@AC_L_COUNTS, \@AC_L_VALUES);
+my $acC = build_huff(\@AC_C_COUNTS, \@AC_C_VALUES);
+
+# ---------- bit writer ----------
+my $out = '';
+my $byte = 0;
+my $nbits = 0;
+sub put_bits {
+    my ($val, $len) = @_;
+    for my $i (reverse 0 .. $len - 1) {
+        $byte = ($byte << 1) | (($val >> $i) & 1);
+        $nbits++;
+        if ($nbits == 8) {
+            $out .= chr($byte);
+            $out .= chr(0) if $byte == 0xFF;
+            $byte = 0;
+            $nbits = 0;
+        }
+    }
+}
+sub put_sym {
+    my ($h, $sym) = @_;
+    my ($code, $len) = @{ $h->{$sym} };
+    put_bits($code, $len);
+}
+sub flush_bits {
+    if ($nbits) {
+        $byte <<= (8 - $nbits);
+        $out .= chr($byte);
+        $byte = 0;
+        $nbits = 0;
+    }
+}
+
+sub dc_size {
+    my ($d) = @_;
+    $d = -$d if $d < 0;
+    return 0 if $d == 0;
+    my $s = 0;
+    while ($d > 0) { $s++; $d >>= 1; }
+    return $s;
+}
+
+# ---------- markers ----------
+my $jfif = "JFIF\0" . pack("CCCCCCCC", 1, 1, 0, 1, 1, 0, 0);
+my $hdr = "\xFF\xD8";
+$hdr .= "\xFF\xE0" . pack("n", 16) . $jfif;
+
+my $q = chr(1) x 64;
+$hdr .= "\xFF\xDB" . pack("n", 132) . "\x00" . $q . "\x01" . $q;
+
+$hdr .= "\xFF\xC0" . pack("n", 17) . pack("CnnC", 8, $H, $W, 3);
+for my $c ([1, 0x11, 0], [2, 0x11, 1], [3, 0x11, 1]) {
+    $hdr .= pack("CCC", @$c);
+}
+sub dht_seg {
+    my ($tc, $counts, $values) = @_;
+    my $body = pack("C", ($tc << 4) | 0) . pack("C16", @$counts) . pack("C*", @$values);
+    return "\xFF\xC4" . pack("n", 2 + length($body)) . $body;
+}
+$hdr .= dht_seg(0, \@DC_L_COUNTS, [0 .. 11]);
+$hdr .= dht_seg(0, \@DC_C_COUNTS, [0 .. 11]);
+$hdr .= dht_seg(1, \@AC_L_COUNTS, \@AC_L_VALUES);
+$hdr .= dht_seg(1, \@AC_C_COUNTS, \@AC_C_VALUES);
+
+my $sos = "\xFF\xDA" . pack("n", 12) . pack("CCC", 1, 0, 0) . pack("CCC", 2, 1, 0) . pack("CCC", 3, 1, 0) . pack("CC", 0, 0x3f) . pack("C", 0);
+
+# ---------- entropy data ----------
+my ($py, $pcb, $pcr) = (0, 0, 0);
+for (my $by = 0; $by < $H; $by += 8) {
+    ($py, $pcb, $pcr) = (0, 0, 0);
+    my ($r, $g, $b) = color_at($by);
+    my ($y, $cb, $cr) = rgb2ycbcr($r, $g, $b);
+    for (my $bx = 0; $bx < $W; $bx += 8) {
+        # Y DC
+        my $dy = $y - $py; $py = $y;
+        my $sy = dc_size($dy);
+        put_sym($dcL, $sy);
+        put_bits($sy ? (($dy < 0 ? $dy - 1 : $dy) & ((1 << $sy) - 1)) : 0, $sy) if $sy;
+        put_sym($acL, 0);                      # EOB (all AC zero)
+        # Cb DC
+        my $dcb = $cb - $pcb; $pcb = $cb;
+        my $scb = dc_size($dcb);
+        put_sym($dcC, $scb);
+        put_bits($scb ? (($dcb < 0 ? $dcb - 1 : $dcb) & ((1 << $scb) - 1)) : 0, $scb) if $scb;
+        put_sym($acC, 0);
+        # Cr DC
+        my $dcr = $cr - $pcr; $pcr = $cr;
+        my $scr = dc_size($dcr);
+        put_sym($dcC, $scr);
+        put_bits($scr ? (($dcr < 0 ? $dcr - 1 : $dcr) & ((1 << $scr) - 1)) : 0, $scr) if $scr;
+        put_sym($acC, 0);
+    }
+}
+flush_bits();
+my $data = $hdr . $sos . $out . "\xFF\xD9";
+
+open my $fh, '>:raw', 'assets/background.jpg' or die "can't write: $!";
+print $fh $data;
+close $fh;
+print "wrote assets/background.jpg (", length($data), " bytes)\n";
