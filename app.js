@@ -167,6 +167,28 @@
      ================================================================ */
   var player = null, apiReady = false, pending = null, apiLoading = false;
 
+  /* ---------- environment checks (why songs may not play) ---------- */
+  function envProblem() {
+    var loc = window.location;
+    if (loc.protocol === 'file:') {
+      return 'YouTube blocks playback from <b>file://</b> — serve the folder over HTTP instead: run <b>perl scripts/dev-server.pl 8000</b> and open <b>http://localhost:8000</b> (or deploy to GitHub Pages).';
+    }
+    if (loc.protocol === 'http:' && loc.hostname !== 'localhost' && loc.hostname !== '127.0.0.1' && loc.hostname !== '::1') {
+      return 'YouTube only plays on <b>localhost</b> or an <b>https</b> URL — this plain-http address is blocked. Use <b>http://localhost:8000</b> or your deployed https link.';
+    }
+    return null;
+  }
+  function showEnvBanner(html) {
+    var el = $('envBanner'), tx = $('envBannerText');
+    if (!el || !tx) return;
+    tx.innerHTML = html;
+    el.hidden = false;
+  }
+  function hideEnvBanner() {
+    var el = $('envBanner');
+    if (el) el.hidden = true;
+  }
+
   function loadYouTubeAPI() {
     if (window.YT && window.YT.Player) { apiReady = true; createPlayer(); return; }
     if (apiLoading) return;
@@ -182,6 +204,7 @@
     s.onerror = function () {
       apiLoading = false;
       toast("Couldn't load the YouTube player. Check your connection.");
+      showEnvBanner("Couldn't load YouTube's player — an <b>ad blocker</b> or missing connection can cause this. Allow <b>youtube.com</b>, check your connection, then reload.");
     };
     document.head.appendChild(s);
   }
@@ -235,6 +258,8 @@
       countSong();
       syncMetaFromPlayer(e.target);
       cueNext();
+      errorStreak = 0;
+      if (!envProblem()) hideEnvBanner();   // playback works → clear hints
     } else if (e.data === PS.PAUSED) {
       S.playing = false;
       renderPlayState();
@@ -251,11 +276,16 @@
     101: 'This video can\'t be embedded by its owner — skipping.',
     150: 'This video can\'t be embedded by its owner — skipping.'
   };
+  var errorStreak = 0;
   function onPlayerError(e) {
     window.__ldrYtError = e && e.data;   // diagnostic hook
     stopViz();
     var code = e && e.data;
     toast(YT_ERROR_MSG[code] || "Can't play this track right now.");
+    errorStreak = (code === 2 || code === 100 || code === 101 || code === 150) ? errorStreak + 1 : 0;
+    if (errorStreak >= 3) {
+      showEnvBanner("Several videos failed to play — most of the links in <b>youtube-playlist.js</b> can't be embedded or were removed. Replace them with playable links (any normal music video from T-Series, VEVO, Topic or lyrics channels).");
+    }
     setTimeout(function () { advance(1); }, 1500);
   }
 
@@ -310,6 +340,8 @@
 
   function startDrive() {
     if (!TRACKS.length) { toast('No tracks in youtube-playlist.js yet — add some links.'); return; }
+    var envMsg = envProblem();
+    if (envMsg) toast('⚠ YouTube is blocked in this environment — see the hint on screen.');
     if (!S.started) {
       S.started = true;
       body.classList.add('started');
@@ -935,6 +967,9 @@
     $('btnQr2').addEventListener('click', openQr);
     $('btnQrClose').addEventListener('click', closeModal);
 
+    // env banner dismiss
+    $('envBannerClose').addEventListener('click', hideEnvBanner);
+
     // keyboard
     document.addEventListener('keydown', function (e) {
       if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
@@ -1032,6 +1067,8 @@
 
     // restore persisted state
     if (S.road) setRoad(true);
+    var envMsg = envProblem();
+    if (envMsg) showEnvBanner(envMsg);
     renderShuffle();
     renderRepeat();
     applyVolume();

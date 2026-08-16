@@ -817,8 +817,36 @@ body.roadmode-on .roadmode { display: flex; }
 .rm-play:hover { transform: scale(1.06); background: #EFF6FF; }
 
 /* ================================================================
-   TOAST + YT HOST
+   ENV BANNER + TOAST + YT HOST
    ================================================================ */
+.env-banner {
+  position: fixed;
+  top: calc(var(--nav-h) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 95;
+  max-width: min(560px, calc(100% - 32px));
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 12px 12px 18px;
+  border-radius: 14px;
+  background: rgba(255, 251, 235, .96);
+  border: 1px solid #FDE68A;
+  color: #92400E;
+  font-size: 13px; font-weight: 600; line-height: 1.45;
+  box-shadow: 0 18px 40px -16px rgba(146, 64, 14, .35);
+}
+.env-banner[hidden] { display: none; }
+.env-banner .icon-btn {
+  flex: none;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(146, 64, 14, .3);
+  background: transparent;
+  color: #92400E;
+}
+.env-banner .icon-btn .ic { width: 14px; height: 14px; }
 .toast {
   position: fixed;
   left: 50%; bottom: 128px;
