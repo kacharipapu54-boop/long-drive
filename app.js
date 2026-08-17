@@ -382,33 +382,36 @@
      METADATA (oEmbed — titles, artists, no API key needed)
      ================================================================ */
   var META_TTL = 7 * 24 * 3600 * 1000;
-  function applyMetaList(list) {
-    list.forEach(function (m, i) {
-      if (TRACKS[i] && m && m.title) { TRACKS[i].title = m.title; TRACKS[i].artist = m.artist || 'YouTube'; }
+  // metadata is cached by VIDEO ID so old titles never leak onto
+  // new songs when links in the queue change
+  function applyMetaMap(byId) {
+    if (!byId) return;
+    TRACKS.forEach(function (t) {
+      var m = byId[t.id];
+      if (m && m.title) { t.title = m.title; t.artist = m.artist || 'YouTube'; }
     });
     renderPlayerInfo();
     renderSheet();
   }
   function fetchMeta() {
     var cached = storeGet(LS.meta, null);
-    if (cached && cached.ts && Date.now() - cached.ts < META_TTL && cached.tracks) {
-      applyMetaList(cached.tracks);
+    if (cached && cached.ts && Date.now() - cached.ts < META_TTL && cached.byId) {
+      applyMetaMap(cached.byId);
       return;
     }
     if (!TRACKS.length) return;
     var jobs = TRACKS.map(function (t) {
       return fetch('https://www.youtube.com/oembed?url=' + encodeURIComponent(t.url) + '&format=json')
         .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('bad')); })
-        .then(function (j) { return { title: j.title, artist: j.author_name }; })
-        .catch(function () { return { title: null, artist: null }; });
+        .then(function (j) { return { id: t.id, title: j.title, artist: j.author_name }; })
+        .catch(function () { return { id: t.id, title: null, artist: null }; });
     });
     Promise.all(jobs).then(function (list) {
-      applyMetaList(list);
+      var byId = {};
+      list.forEach(function (m) { if (m && m.id) byId[m.id] = { title: m.title, artist: m.artist }; });
+      applyMetaMap(byId);
       try {
-        storeSet(LS.meta, {
-          ts: Date.now(),
-          tracks: TRACKS.map(function (t) { return { title: t.title, artist: t.artist }; })
-        });
+        storeSet(LS.meta, { ts: Date.now(), byId: byId });
       } catch (e) { /* quota */ }
     });
   }

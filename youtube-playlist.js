@@ -48,39 +48,34 @@ const SITE = {
    ========================================================================== */
 
 const YOUTUBE_PLAYLIST = [
-  "https://youtu.be/4adZ7AguVcw?si=s0zmUFM-VPY0wCzg",
-  "https://youtu.be/cH7u10arGg0?si=K44xEbqnBd3ys7Pj",
-  "https://youtu.be/y9Kqb2z9Lzs?si=tA1WESyRNJ7-gHrU",
-  "https://youtu.be/qdpXxGPqW-Y?si=A42oCarwjzq9AV7q",
-  "https://youtu.be/SHupbUfCuB4?si=b_kQGc2ydvzwfdkZ",
-  "https://youtu.be/dFp_b5DPIIo?si=aIRIL4aq9Q97QzDq",
-  "https://youtu.be/liTfD88dbCo?si=m5LudFboDoPTIWmQ",
-  "https://youtu.be/mY9fNwGE7YA?si=tzDm_hYhA1s6cZup",
-  "https://youtu.be/AYyDX8DFmy0?si=JLegHii9HhZGbjb4",
-  "https://youtu.be/qcucgNV7Cmc?si=Vc1ifmDu58UruBtg",
-  "https://youtu.be/LHBY05bR2NQ?si=3FD5PJZiBoDmKA8y",
-  "https://youtu.be/JZgLUEGZp1s?si=tZK8PYQG8tGzMG3s",
-  "https://youtu.be/7E-27S-47t4?si=e0m-y1q-0CWcQGD0",
-  "https://youtu.be/kYRkQAk_bJQ?si=yqBq1XGylhkLb3IB",
-  "https://youtu.be/1c9GQMUvnhs?si=ZMdrot5-8TI5zyWr",
-  "https://youtu.be/geIAO3PrE2g?si=Dig99Fn3l_NwZhl",
-  "https://youtu.be/_wMsvhz8YSk?si=RWrh4XMgMnd_u3G5",
-  "https://youtu.be/5clqmEi-0no?si=98-jsr6YFYuOJ1Io",
-  "https://youtu.be/6y7Rl6ricwk?si=6kY0HR6C6wZvbEJK",
-  "https://youtu.be/d3nBjAuBmME?si=Mnwz-pg3jwj6qBvP",
-  "https://youtu.be/pwKmLIPvEjI?si=VPme5Z1G3NtKgc7T",
-  "https://youtu.be/AGsOTkX7ssM?si=T2hoQL8heY6Zr7Nu",
-  "https://youtu.be/lSPNH_rYKIg?si=85xme53cgRwlnm56",
-  "https://youtu.be/OXO_iPk0hg0?si=kjIJN-DvwAwcJDeb",
-  "https://youtu.be/ou0phHbzz-0?si=JiN1f2hhQtiJX3nN",
-  "https://youtu.be/syFZfO_wfMQ?si=LWhUZDkXruj9A_oa",
-  "https://youtu.be/TO-_3tck2tg?si=k9W1SwbP2Wjt4Hd0",
-  "https://youtu.be/mNEUkkoUoIA?si=iy4IE0oszk8s4mt-",
-  "https://youtu.be/OeLC1sc6ckg?si=5AqFs9lxcJHMwVOT",
-  "https://youtu.be/3f8tFtcuIkI?si=DG4LJDojvVyQ5nR1",
-  "https://youtu.be/vcY5eb1_qhw?si=49W4viugR4ptgJa6",
-  "https://youtu.be/Ffs-tQd5Ihs?si=BLGc8bLy1FUFXTSd",
-  "https://youtu.be/go-j1EpaGVo?si=Cvp-EMeEcIEx_SyW",
-  "https://youtu.be/DzWP07XqoeQ?si=W5C1wEbDpJkSUecu",
-  "https://youtu.be/EvkNGIfRJb4?si=xQNzzIFnZOhbPrjq"
+  // 🎵 New Long Drive Radio Playlist
+
+  "https://youtu.be/29YRI-6low0",   // Tose Naina — Arijit Singh
+  "https://youtu.be/ki0Ocze98U8",   // One Dance — Drake ft. Wizkid & Kyla
+  "https://youtu.be/UpsKGvPjAgw",   // Steal My Girl — One Direction
+  "https://youtu.be/aJOTlE1K90k",   // Girls Like You — Maroon 5 ft. Cardi B
+  "https://youtu.be/r7qovpFAGrQ",   // UNSACREDMANE
+  "https://youtu.be/liTfD88dbCo",   // Shape of You — Ed Sheeran
+  "https://youtu.be/JgDNFQ2RaLQ",   // Sapphire — Ed Sheeran
+  "https://youtu.be/nHkfshv7OKc",   // YouTube video
+  "https://youtu.be/TwFBtV13KQQ",   // YouTube video
+  "https://youtu.be/MfY9YO3u7GM",   // YouTube video
+  "https://youtu.be/YM9CBJXHWdY",   // YouTube video
+  "https://youtu.be/oGneAab3e88",   // Jai Jai Shivshankar
+  "https://youtu.be/WxtJqyIyThU",   // Kashmir Main Tu Kanyakumari
+  "https://youtu.be/Fi9p_Ml1aeA",   // YouTube video
+  "https://youtu.be/GFljvZMZI0U",   // Soni De Nakhre
+  "https://youtu.be/7TManB-eG_g",   // YouTube video
+  "https://youtu.be/YR12Z8f1Dh8",   // Why This Kolaveri Di
+  "https://youtu.be/gsEYCQgPSTc",   // YouTube video
+  "https://youtu.be/yDv0WSgXJVg",   // YouTube video
+  "https://youtu.be/oAVhUAaVCVQ",   // Chammak Challo — Akon
+  "https://youtu.be/caySD0OJJvk",   // YouTube video
+  "https://youtu.be/4MOV2I1QVoU",   // YouTube video
+  "https://youtu.be/w_pkPm13nDE",   // YouTube video
+  "https://youtu.be/sY6nvCkdEKI",   // YouTube video
+  "https://youtu.be/3SLXNc41-Uc",   // YouTube video
+  "https://youtu.be/ln8KreDppvI",   // YouTube video
+  "https://youtu.be/AQjuXZ40eOQ",   // YouTube video
+  "https://youtu.be/TCOlBJOo5Zw"    // YouTube video
 ];

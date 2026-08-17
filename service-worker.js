@@ -9,7 +9,7 @@
 
 'use strict';
 
-const CACHE_NAME = 'long-drive-radio-light-v17';
+const CACHE_NAME = 'long-drive-radio-light-v19';
 
 const PRECACHE = [
   './',
